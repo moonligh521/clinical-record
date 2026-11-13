@@ -1,0 +1,23 @@
+server:
+  port: 18090
+
+spring:
+  application:
+    name: clinical-record
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/clinical_record?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&useUnicode=true&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+consult:
+  auth:
+    internal-token: ${CLINICAL_RECORD_TOKEN:consult-internal}

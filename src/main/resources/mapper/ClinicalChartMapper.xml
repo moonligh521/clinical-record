@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.moonligh.clinicalrecord.infrastructure.persistence.ClinicalChartMapper">
+
+    <select id="selectVersionByCommand" resultType="java.lang.Long">
+        SELECT snapshot_version
+        FROM chart_command
+        WHERE command_id = #{commandId}
+    </select>
+
+    <select id="selectPatientByCommand" resultType="string">
+        SELECT patient_id
+        FROM chart_command
+        WHERE command_id = #{commandId}
+    </select>
+
+    <select id="selectVersion" resultType="java.lang.Long">
+        SELECT snapshot_version
+        FROM patient_chart
+        WHERE patient_id = #{patientId}
+    </select>
+
+    <insert id="insertPatient">
+        INSERT INTO patient_chart (patient_id, snapshot_version)
+        VALUES (#{patientId}, 0)
+    </insert>
+
+    <insert id="insertFact">
+        INSERT INTO clinical_fact
+          (fact_id, patient_id, fact_type, statement, author, basis, code, display_name,
+           replaces_fact_id, command_id, seq_no)
+        VALUES
+          (#{factId}, #{patientId}, #{factType}, #{statement}, #{author}, #{basis}, #{code},
+           #{displayName}, #{replacesFactId}, #{commandId}, #{seqNo})
+    </insert>
+
+    <update id="updateVersion">
+        UPDATE patient_chart
+        SET snapshot_version = #{snapshotVersion}
+        WHERE patient_id = #{patientId}
+    </update>
+
+    <insert id="insertCommand">
+        INSERT INTO chart_command (command_id, patient_id, snapshot_version)
+        VALUES (#{commandId}, #{patientId}, #{snapshotVersion})
+    </insert>
+
+    <select id="selectFacts" resultType="com.moonligh.clinicalrecord.domain.StoredFact">
+        SELECT fact_id, patient_id, fact_type, statement, author, basis, code,
+               display_name, replaces_fact_id, command_id, seq_no
+        FROM clinical_fact
+        WHERE patient_id = #{patientId}
+        ORDER BY seq_no
+    </select>
+
+</mapper>
